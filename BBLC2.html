@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nano Size vs Beamline Energy - Data Analytics</title>
+    <script src="https://cdn.plot.ly/plotly-2.24.1.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f3f4f6;
+            margin: 0;
+            padding: 30px 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            width: 100%;
+            max-width: 1050px;
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+        h2 {
+            color: #1e293b;
+            margin-bottom: 5px;
+            text-align: center;
+            font-size: 1.6rem;
+        }
+        p.subtitle {
+            color: #64748b;
+            text-align: center;
+            margin-top: 0;
+            margin-bottom: 30px;
+            font-size: 0.95rem;
+        }
+        #chart-wrapper {
+            width: 100%;
+            height: 600px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Variation in Average Nano Size (nm) vs Beamline Energy (keV)</h2>
+    <p class="subtitle">
+        Hover/Touch data points to see the <b>Primary Pollutant</b>. Click legend titles to show/hide specific water bodies.
+    </p>
+    <div id="chart-wrapper"></div>
+</div>
+
+<script>
+    // Cleaned datasets categorized by water body from the provided BBLC Data sheet
+    const dataset = {
+        "Pacific Garbage Patch": {
+            energy: [5.0, 11.0, 14.5, 21.5, 26.5],
+            nanoSize: [573, 572, 649, 423, 480],
+            pollutants: ["Polyethylene", "Polyethylene", "Polyethylene", "Polyethylene Terephthalate", "Polypropylene"],
+            color: '#ef4444' // Vibrant Red
+        },
+        "Mariana Trench Surface": {
+            energy: [8.5, 13.5, 18.5, 24.0, 29.0],
+            nanoSize: [586, 518, 431, 587, 433],
+            pollutants: ["Polyethylene Terephthalate", "Polyethylene Terephthalate", "Polypropylene", "Polystyrene", "Polyethylene Terephthalate"],
+            color: '#3b82f6' // Vibrant Blue
+        },
+        "Mediterranean Sea": {
+            energy: [6.5, 13.0, 19.5, 25.5, 30.0],
+            nanoSize: [473, 476, 465, 586, 537],
+            pollutants: ["Polyethylene Terephthalate", "Polystyrene", "Polypropylene", "Polyethylene", "Polypropylene"],
+            color: '#10b981' // Vibrant Green
+        },
+        "Arctic Ice Core": {
+            energy: [7.0, 12.5, 19.0, 24.5, 29.5],
+            nanoSize: [540, 333, 440, 488, 521],
+            pollutants: ["Polypropylene", "Polyethylene", "Polypropylene", "Polyethylene", "Polystyrene"],
+            color: '#f59e0b' // Amber/Orange
+        }
+    };
+
+    // Construct individual traces for Plotly graph mapping
+    const traces = Object.keys(dataset).map(location => {
+        const currentData = dataset[location];
+        
+        // Build the pop-up dynamic tooltip layout text
+        const hoverLabels = currentData.energy.map((energyVal, index) => {
+            return `<b>Water Body:</b> ${location}<br>` +
+                   `<b>Beamline Energy:</b> ${energyVal} keV<br>` +
+                   `<b>Average Nano Size:</b> ${currentData.nanoSize[index]} nm<br>` +
+                   `<b>Primary Pollutant:</b> <span style="color:#facc15">${currentData.pollutants[index]}</span>`;
+        });
+
+        return {
+            x: currentData.energy,
+            y: currentData.nanoSize,
+            name: location,
+            mode: 'markers+lines',
+            type: 'scatter',
+            marker: { 
+                size: 11, 
+                color: currentData.color,
+                line: { width: 1.5, color: '#ffffff' }
+            },
+            line: {
+                color: currentData.color,
+                width: 2,
+                dash: 'dot'
+            },
+            text: hoverLabels,
+            hoverinfo: 'text' // Restrict tooltip to render only our custom HTML text configuration
+        };
+    });
+
+    // Chart visual layout styling configuration
+    const layout = {
+        xaxis: {
+            title: {
+                text: 'Beamline Energy (keV)',
+                font: { size: 13, color: '#475569', weight: 'bold' }
+            },
+            gridcolor: '#e2e8f0',
+            zerolinecolor: '#cbd5e1',
+            tickmode: 'linear',
+            tick0: 0,
+            dtick: 5
+        },
+        yaxis: {
+            title: {
+                text: 'Average Nano Size (nm)',
+                font: { size: 13, color: '#475569', weight: 'bold' }
+            },
+            gridcolor: '#e2e8f0',
+            zerolinecolor: '#cbd5e1'
+        },
+        margin: { l: 65, r: 25, b: 65, t: 30 },
+        hovermode: 'closest',
+        plot_bgcolor: '#ffffff',
+        paper_bgcolor: '#ffffff',
+        legend: {
+            orientation: 'h',
+            yanchor: 'bottom',
+            y: 1.02,
+            xanchor: 'center',
+            x: 0.5,
+            font: { size: 12, color: '#334155' }
+        },
+        // Tooltip container pop-up configurations
+        hoverlabel: {
+            bgcolor: '#1e293b',
+            bordercolor: '#475569',
+            font: { color: '#ffffff', family: 'Segoe UI', size: 13 },
+            align: 'left'
+        }
+    };
+
+    // Make chart fully responsive on screen size adjustments
+    const config = { responsive: true };
+
+    // Render the interactive plot
+    Plotly.newPlot('chart-wrapper', traces, layout, config);
+</script>
+
+</body>
+</html>
